@@ -9,8 +9,8 @@ then performance.
 
 | Library | Repository | Commit | Date |
 |---|---|---|---|
-| Julia | `bankofcanada/TimeSeriesEcon.jl` | `fc0a0d0` | 2025-12-22 |
-| Python | `Nic2020/TimeSeriesEconPy` | `f941907` (0.0.1.dev3) | 2026-09-15 |
+| Julia | `bankofcanada/TimeSeriesEcon.jl` | `0156aef` | 2026-11-24 |
+| Python | `Nic2020/TimeSeriesEconPy` | `b02de6f` (0.0.1.dev3) | 2026-10-19 |
 | MATLAB | `jasonjensen/TimeSeriesEcon.m` | `50fe8e3` | 2026-07-15 |
 
 The Julia upstream has had no commits since `fc0a0d0`, which is also the commit
@@ -19,6 +19,14 @@ comparison in `TEST_PARITY_REPORT.md` therefore still holds; everything new
 below comes from 107 Python commits since 2026-05-15, of which roughly 70 are
 DataEcon interchange (2026-09-09 .. 09-15) and the rest are bug fixes,
 benchmarks, CI and docs.
+
+Julia commits `8430220`..`0156aef` (2026-10-17 .. 11-24) are mostly Julia 1.12-1.14
+compatibility, explicit imports and CI. Two change behaviour: TOML printing of a
+`Workspace` (G13) and length checks on range assignment (not applicable, see
+below). The Python port still pins `fc0a0d0`, so it has neither yet.
+
+Python commits `6b5f7ac`..`b02de6f` (2026-10-19) change only docs, docstrings
+and CI (checked with docstrings stripped: no code changes), so they add no gaps.
 
 The weekly upstream check reads this table and only looks at commits after the
 pinned ones; update the table whenever a comparison is redone.
@@ -216,6 +224,17 @@ Recorded so nobody "fixes" them:
 - `compare` returns a `CompareResult` with a list of differences in Python;
   Julia and MATLAB return a logical.
 
+### G13. TOML output of a database — Decide (low)
+
+Julia `034e3a5`, `1c2cb31`, `52b2a2d`, `fac084c`, `a2943fe`, `a83bb1e`
+(2026-10-17 .. 10-24): `TOML.print(ws)` writes a `Workspace` as TOML, with
+MITs as strings (`"2020Q1"`), ranges as `"2020Q1:2020Q4"`, MITs inside
+arrays, dictionaries and TSeries also as strings, and nested workspaces as
+tables. Reading the file back gives the strings, not MITs. Python has no TOML
+output (its `_various.py` defers it in favour of JSON), and MATLAB has none.
+Decide together with G10; if MATLAB adds a text format, follow these MIT
+spellings.
+
 ## MATLAB-only additions
 
 Features MATLAB has that neither sibling has. They are candidates to offer
@@ -236,6 +255,8 @@ upstream; nothing here needs to match a sibling.
 | Wheel/CI/PyPI commits | Packaging. |
 | `Workspace` type, `copyto(MVTSeries, Workspace)` | Decision #07: MATLAB uses `struct`. |
 | `rec_linear` | Python-only (not in Julia); decision #09. |
+| Julia length checks on range assignment (`52c690d`) | Work around a Julia 1.11-1.13 bug in view assignment; MATLAB already raises on a length mismatch (`TSeries.m`, `MVTSeries.m` subsasgn). |
+| Julia 1.12-1.14 compatibility, explicit imports, Aqua checks, X13as_jll hold (`8430220`..`0156aef`) | Julia runtime and packaging. |
 | matplotlib/plotly backends | MATLAB has native plotting (`TestPlot.m`). |
 
 ## Carried over from `TEST_PARITY_REPORT.md`
