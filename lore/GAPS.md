@@ -10,7 +10,7 @@ then performance.
 | Library | Repository | Commit | Date |
 |---|---|---|---|
 | Julia | `bankofcanada/TimeSeriesEcon.jl` | `0156aef` | 2026-11-24 |
-| Python | `Nic2020/TimeSeriesEconPy` | `b02de6f` (0.0.1.dev3) | 2026-10-19 |
+| Python | `Nic2020/TimeSeriesEconPy` | `74c1f42` (0.0.1.dev3) | 2026-12-08 |
 | MATLAB | `jasonjensen/TimeSeriesEcon.m` | `50fe8e3` | 2026-07-15 |
 
 The Julia upstream has had no commits since `fc0a0d0`, which is also the commit
@@ -27,6 +27,7 @@ below). The Python port still pins `fc0a0d0`, so it has neither yet.
 
 Python commits `6b5f7ac`..`b02de6f` (2026-10-19) change only docs, docstrings
 and CI (checked with docstrings stripped: no code changes), so they add no gaps.
+Python `74c1f42` (2026-12-08) changes only a CI script (`scripts/check_mirror.py`).
 
 The weekly upstream check reads this table and only looks at commits after the
 pinned ones; update the table whenever a comparison is redone.
