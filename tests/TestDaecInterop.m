@@ -150,6 +150,43 @@ classdef TestDaecInterop < matlab.unittest.TestCase
             tc.verifyError(@() tse.daec.from_db(42), 'tseries:noMatch');
         end
 
+        % ---- files shared with DataEcon's own MATLAB code ----
+
+        function string_arrays_cross_read_with_dataecon(tc)
+            % Needs DataEcon's libdaec loaded (DAEC.load) and a DataEcon
+            % matlab branch that stores string arrays (DAEC.pack_strings).
+            tc.assumeTrue(DAEC.isloaded(), ...
+                'DataEcon''s libdaec is not loaded (run DAEC.load first).');
+            tc.assumeTrue(any(strcmp(methods('DAEC'), 'pack_strings')), ...
+                'This DataEcon matlab branch cannot store string arrays.');
+            f = [tempname '.daec'];
+            tc.addTeardown(@() deleteIfExists(f));
+            d = struct();
+            d.col = ["a"; ""; "caf" + char(233)];
+            d.row = ["x", "yy", "zzz"];
+            d.mat = [char(8364), "b c"; "d", string(char([55357 56898]))];
+            d.cube = reshape("s" + string(1:12), 2, 2, 3);
+
+            % written by DataEcon, read here
+            de = DEFile(f);
+            de.truncate();
+            de.write(d);
+            de.close();
+            got = tse.daec.readdb(f);
+            for name = fieldnames(d)'
+                tc.verifyEqual(got.(name{1}), d.(name{1}), name{1});
+            end
+
+            % written here, read by DataEcon
+            tse.daec.writedb(f, d, 'append', false);
+            de = DEFile(f);
+            got = de.read();
+            de.close();
+            for name = fieldnames(d)'
+                tc.verifyEqual(got.(name{1}), d.(name{1}), name{1});
+            end
+        end
+
         % ---- databases (in-memory struct conversion; no native library) ----
 
         function db_roundtrip(tc)
@@ -173,5 +210,11 @@ classdef TestDaecInterop < matlab.unittest.TestCase
             tc.verifyEqual(d2.note, 'a non-series field');
         end
 
+    end
+end
+
+function deleteIfExists(f)
+    if isfile(f)
+        delete(f);
     end
 end

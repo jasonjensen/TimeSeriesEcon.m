@@ -631,7 +631,9 @@ classdef File < handle
                     || isa(value, 'tse.MIT') || isa(value, 'tse.Duration')) && isscalar(value))
                 id = storeScalar(de, pid, name, value);
             elseif isnumeric(value) || islogical(value) || isstring(value) ...
-                    || iscellstr(value) || isa(value, 'tse.MIT') || isa(value, 'tse.Duration')
+                    || iscellstr(value) || (ischar(value) && ismatrix(value)) ...
+                    || isa(value, 'tse.MIT') || isa(value, 'tse.Duration')
+                % a char matrix is stored as a string array, one string per row
                 id = storeArray(de, pid, name, value, []);
             else
                 error('tseries:daec', 'Cannot write a value of class %s.', class(value));

@@ -111,6 +111,13 @@ classdef TestDaecFile < matlab.unittest.TestCase
             tc.verifyEqual(r.c, ["x"; "yy"]);
         end
 
+        function char_matrix_reads_as_strings(tc)
+            % one string per row, trailing blanks kept, as string() does
+            tse.daec.writedb(tc.file, struct('c', ['ab '; 'cde']));
+            r = tse.daec.readdb(tc.file);
+            tc.verifyEqual(r.c, ["ab "; "cde"]);
+        end
+
         function six_dimensions_is_skipped_with_a_warning(tc)
             d = struct('ok', 1, 'big', rand(2, 2, 2, 2, 2, 2));
             tc.verifyWarning(@() tse.daec.writedb(tc.file, d), 'tseries:daec');
