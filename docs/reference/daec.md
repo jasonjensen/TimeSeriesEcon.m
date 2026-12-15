@@ -44,7 +44,7 @@ name. Fields that cannot be written or read are skipped with a warning.
 | number, logical, string or char scalar | scalar | the same class (strings come back as char) |
 | `tse.MIT`, `tse.Duration` scalar | date / duration scalar | `tse.MIT`, `tse.Duration` |
 | vector, matrix, array of up to 5 dimensions | plain array | the same class and shape |
-| string array or cellstr | text array | string array |
+| string array, cellstr or char matrix (one string per row) | text array | string array |
 | `tse.TSeries` | series on a date axis | `tse.TSeries` |
 | `tse.MVTSeries` | date axis × names axis | `tse.MVTSeries` |
 | `tse.MITRange` | range | `tse.MITRange` |
@@ -55,6 +55,10 @@ Numbers keep their width: an `int32` stays `int32` and a `single` stays
 `single`. Julia's `Float16` values read as `single`, which holds each of them
 exactly. Logical values are stored as 1-byte integers with Julia's `Bool`
 marker, so they come back as logical in MATLAB and as `Bool` in Julia.
+Text arrays are stored as UTF-8 strings, each followed by a zero byte, as
+DataEcon.jl stores them. DataEcon's own MATLAB code (the `matlab` branch) uses
+the same layout since it learned to store string arrays, so either side reads
+the other's files.
 
 ## Arrays with any axes
 
